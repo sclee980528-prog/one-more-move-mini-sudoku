@@ -1,0 +1,1519 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ee">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23135354'/%3E%3Ccircle cx='20' cy='16' r='8' fill='%23ffab66'/%3E%3Cpath d='M6 22h28M11 27h18M16 32h8' stroke='%23fffbe8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>한 수 더 미니 스도쿠</title>
+<style>
+/* One More Move · coastal edition */
+:root {
+  color-scheme:light;
+  --ink:#183e3e; --mute:#5f7573; --teal:#105e58; --sea:#13897c;
+  --paper:#f8f6ee; --card:#fffef9; --hair:#d9ded4; --coral:#e47642;
+  --line:#b1c3bf; --heavy:#274e4c; --honey:#ffebc8; --hit:#fff0d6;
+  --turn:16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+:lang(ja){font-family:"Hiragino Sans", "Yu Gothic", "Noto Sans JP",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;color:var(--ink)}
+body{
+  background:radial-gradient(ellipse at 90% 2%,#fff4df77,transparent 53%),
+  radial-gradient(ellipse at 3% 95%,#cfebe04a,transparent 54%),var(--paper);
+}
+.page{
+  min-height:100vh;min-height:100svh;
+  padding:env(safe-area-inset-top) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;align-items:center;
+}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;outline-offset:3px;font:inherit;font-weight:620;color:inherit;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background-color .16s,box-shadow .16s,transform .16s}
+button:disabled{cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid #ec8548}
+button.cell:focus-visible{outline-offset:-4px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,strong,.brand,.kicker{letter-spacing:-.035em}
+.icon{display:inline-block;flex-shrink:0;width:21px;height:21px;vertical-align:middle}
+i{display:inline-flex;align-items:center;justify-content:center;font-style:normal}
+header,nav,.brand,.brand>div,.under,.tools,.kicker,.option,.listHead,.rowText,.scoreline,.sheetTop,.confirm,.reviewStep{
+  display:flex;align-items:center
+}
+header{
+  width:min(100%,1140px);min-height:82px;justify-content:space-between;
+  border-bottom:1px solid #24453920;flex-shrink:0
+}
+.brand{gap:12px}
+.brand>svg{width:40px;height:40px}
+.brand strong{font-size:23px;line-height:1.1;font-weight:820;letter-spacing:-.055em}
+.brand span{margin-left:13px;padding-left:13px;line-height:1.1;border-left:1px solid #c9d2c9;color:#4c6763;font-size:15px;font-weight:630}
+nav{gap:12px}
+.navbtn{font-size:14px;min-height:42px;min-width:42px;padding:0 10px;border-radius:11px;font-weight:600;gap:7px}
+.navbtn i>.icon,#pick i>.icon{width:16px;height:16px;stroke-width:2.4}
+#language{border:1px solid #24453922;background:#fffdf780;padding:0 11px}
+#settings{padding:0 8px}
+#settings .icon{width:23px;height:23px}
+main{
+  --edge:min(48vw,clamp(445px,calc(100svh - 212px),540px));
+  width:fit-content;max-width:100%;margin:auto 0;padding:30px 0;
+  display:grid;align-content:center;align-items:stretch;
+  grid-template-columns:var(--edge) min(40.5vw,430px);
+  grid-template-rows:auto 1fr auto;grid-template-areas:"board postcard" "board coach" "board inputs";
+  gap:18px clamp(28px,5vw,68px)
+}
+.postcard{
+  grid-area:postcard;position:relative;isolation:isolate;overflow:hidden;
+  border-radius:22px;display:flex;align-items:center;aspect-ratio:480/178;width:100%;container-type:inline-size;
+  box-shadow:inset 0 0 0 1px #20382908,0 1px 3px #54331709
+}
+#art,.scene,.postcard:after{position:absolute;width:100%;height:100%;inset:0}
+#art{z-index:-1;overflow:hidden}
+.postcard:after{content:"";pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #2038290b}
+.place{padding:0 0 0 6%;display:grid;justify-items:start;gap:8px;transform:translateY(-3%)}
+#pick{background:#fffdf8b8;padding:0 12px;height:36px;border:1px solid #fffdf3bc;border-radius:30px;gap:8px;font-size:14px;letter-spacing:.01em}
+#pick>.icon{width:16px;height:16px;stroke-width:2.1}
+h1{font-size:clamp(27px,7.9cqw,38px);font-weight:805;line-height:1.25;letter-spacing:-.054em}
+.boardwrap{grid-area:board;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.board{
+  position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));width:100%;
+  aspect-ratio:1;container-type:inline-size;background:var(--card);overflow:hidden;
+  border:2.5px solid var(--heavy);border-radius:var(--turn);
+  box-shadow:0 5px 0 #234b4320,0 16px 35px -16px #16493d27;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none
+}
+.cell{
+  --fill:#fffef9;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;background-color:var(--fill);line-height:1;
+  padding:0;margin:0;border-radius:0;font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;
+  font-size:clamp(23px,8.55cqw,49px);font-weight:570;color:#193c3d;min-width:0;min-height:0;
+  font-variant-numeric:tabular-nums lining-nums;transition:background-color .15s
+}
+.cell:not(:nth-child(6n)){border-right:1px solid var(--line)}
+.cell:nth-child(6n+3){border-right:2.5px solid var(--heavy)}
+.cell:not(:nth-last-child(-n+6)){border-bottom:1px solid var(--line)}
+.cell:nth-child(n+7):nth-child(-n+12),.cell:nth-child(n+19):nth-child(-n+24){border-bottom:2.5px solid var(--heavy)}
+.cell:active:not(:disabled){transform:none}
+.cell.entry{color:#087b75;font-weight:630}
+.cell .digit{position:relative;z-index:2;line-height:1.08;pointer-events:none}
+.cell .little{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);inset:9% 5%;font-size:clamp(10px,3.5cqw,19px);color:var(--teal);font-weight:650}
+.little span{display:grid;place-items:center}
+.cell.aligned{--fill:#ecf3ee}
+.cell.zone{--fill:var(--honey)}
+.cell.zone.aligned{--fill:#ffe3ad}
+.cell.match{--fill:#cceae0}
+.cell.ruled{background-image:repeating-linear-gradient(-45deg,transparent 0 6px,#bf703044 6px 8px)}
+.cell.target{--fill:#ffcd83}
+.cell.selected{--fill:#b5e8dd;z-index:1}
+.cell:after,.cell:before{content:"";pointer-events:none;position:absolute}
+.cell.selected:after{inset:1.5px;border:2.7px solid #0c8277;border-radius:8px}
+.cell.target:before{inset:5px;border-radius:9px;border:2px dashed #c57025}
+.cell.witness:before{width:74%;height:74%;border-radius:50%;border:2.5px solid #ef8945;background:#fff2d5}
+.cell.wrong{--fill:#ffe1d8;color:#b23623}
+.cell.wrong:before{width:10%;height:10%;border-radius:100%;background:#c74429;right:9%;top:9%;border:0}
+.under{gap:10px;height:45px;margin-top:9px;justify-content:space-between;color:var(--mute);font-size:13px;font-weight:600}
+.meter{display:flex;gap:3px;width:min(43%,195px)}
+.meter i{height:6px;background:#d4ded3;border-radius:2px;flex:1}
+.meter .lit{background:var(--sea)}
+#count{flex:1;white-space:nowrap}
+#restart{height:100%;font-size:13px;gap:5px}
+#restart:disabled,.tools button:disabled{opacity:.52}
+#restart .icon{width:16px;height:16px}
+.coach{
+  grid-area:coach;display:flex;flex-direction:column;gap:17px;justify-content:space-between;
+  background:#fffef9d9;border:1px solid #dfe3d9;border-radius:21px;padding:clamp(18px,2.1vw,27px);
+  box-shadow:0px 4px 15px -8px #25463c12
+}
+.details{display:flex;flex-direction:column;gap:14px}
+.kicker{gap:8px;font-size:16px;line-height:1.4}
+.kicker strong{font-weight:735}
+#guideIcon{width:32px;height:32px;border-radius:10px;background:#ffe9c3;color:#954212;flex-shrink:0}
+#guideIcon .icon{width:20px;height:20px}
+#ticks,.reviewStep{display:flex;gap:5px;margin-left:auto}
+#ticks i,.reviewStep i{width:7px;height:7px;border-radius:99px;background:#cbd5ce}
+#ticks i.lit,.reviewStep i.lit{background:var(--sea)}
+#instruction{line-height:1.5;font-size:clamp(17px,1.6vw,21px);font-weight:560;letter-spacing:-.026em;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+:lang(ja) #instruction{word-break:normal;line-height:1.47}
+.coach:is([data-type=good],[data-type=alone],[data-type=finished]) #guideIcon{background:#dbf0e8;color:var(--teal)}
+.coach:is([data-type=problem],[data-type=bad]) #guideIcon{background:#ffe0d7;color:#ad452f}
+.primary,.secondary{border-radius:14px;min-height:49px;padding:8px 17px;gap:12px;width:100%;font-size:16px;font-weight:660;letter-spacing:-.02em}
+.primary{background:var(--teal);color:white;box-shadow:0 3px 0 #063f3d}
+.secondary{background:#ebf1eb;color:var(--teal)}
+.primary:active:not(:disabled){box-shadow:0 1px 0 #063f3d;transform:translateY(2px)}
+.inputs{grid-area:inputs;display:flex;flex-direction:column;justify-content:flex-end;gap:15px}
+.tools{gap:6px;justify-content:space-between}
+.tools button{height:46px;gap:7px;flex:1;white-space:nowrap;letter-spacing:-.02em;font-size:15px;border-radius:12px}
+.tools button[aria-pressed=true]{background:#d4eee4;color:#06574b}
+.toggle{width:27px;height:16px;border-radius:16px;display:inline-flex;padding:2px;background:#b3bfba;justify-content:flex-start}
+.toggle:after{content:"";width:12px;height:12px;border-radius:50%;background:white;box-shadow:0 1px 3px #103a2c25;transition:transform .15s}
+.toggle.on,[aria-pressed=true] .toggle{background:var(--sea)}
+.toggle.on:after,[aria-pressed=true] .toggle:after{transform:translateX(11px)}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.keys button{
+  position:relative;font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;font-size:30px;font-weight:620;
+  color:var(--teal);height:66px;padding:0 0 2px;background:var(--card);border:1.5px solid #c6d3c9;
+  border-radius:15px;box-shadow:0 4px 0 #cbd6cb,0 5px 7px #0c53440d
+}
+.keys button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #bbcdbd}
+.keys button:disabled{opacity:.45}
+.keys .typed{background:#daf1eb;border-color:#62a79d}
+.writing .keys button{font-size:23px;color:#37675e;border-style:dashed;background:#ecf5ef}
+.writing .keys .noted{background:#236961;color:white}
+
+button:disabled{cursor:default}
+#toast{
+  position:fixed;left:50%;transform:translate(-50%,10px);z-index:4;bottom:max(35px,env(safe-area-inset-bottom));
+  width:max-content;max-width:min(90vw,480px);font-size:15px;font-weight:600;line-height:1.5;
+  background:#143d3bf2;color:white;opacity:0;visibility:hidden;padding:13px 19px;
+  border-radius:14px;pointer-events:none;transition:opacity .16s,transform .16s,visibility .16s;box-shadow:0 4px 20px #143d3b1f;text-align:center
+}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.persistence{padding:12px;font-size:14px;max-width:540px;color:#924527}
+dialog{
+  padding:0;border:none;border-radius:24px;width:min(425px,calc(100% - 32px));max-height:90vh;max-height:90dvh;
+  overflow:auto;color:var(--ink);background:var(--card);box-shadow:0 32px 70px #0f3a3a37;overscroll-behavior:contain
+}
+dialog[open]{animation:in .22s ease-out}
+dialog::backdrop{background:rgb(10 37 36 / .4);backdrop-filter:blur(4px)}
+@keyframes in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.sheet{padding:21px 24px 25px}
+.sheetTop{justify-content:space-between;gap:10px;margin-bottom:15px}
+.sheetTop h2{font-size:23px;line-height:1.25;font-weight:780;word-break:keep-all}
+.close{width:38px;height:38px;flex-shrink:0;border-radius:50%;background:#edf2eb}
+.sheet h3{margin:19px 0 6px;font-size:16px;font-weight:760}
+.sheet p{font-size:15px;line-height:1.65;color:#435c59;margin:0 0 15px;text-wrap:pretty}
+.sheet p.fine{margin:16px 0 12px;font-size:13px;color:var(--mute)}
+.sheet .option,.rowText,.scoreline,.listHead{width:100%;justify-content:space-between}
+.sheet .option{gap:12px;padding:15px 8px;border-bottom:1px solid #e1e6de;text-align:start}
+.option span:first-of-type:not(.soundSwitch){flex:1}
+.option .icon:last-child{width:17px}
+.option.lang.current{color:#0b7569}
+.soundSwitch .toggle{transform:scale(1.1)}
+.ruleStrip{display:flex;justify-content:center;margin:8px auto 24px;width:90%}
+.ruleStrip span{display:grid;place-items:center;flex:1;aspect-ratio:1;border:1px solid #acc2b7;border-left:none;font-size:22px;font-weight:610}
+.ruleStrip span:first-child{border-left:1px solid #acc2b7;border-radius:8px 0 0 8px}
+.ruleStrip span:nth-child(3){border-right:2px solid var(--ink)}
+.ruleStrip span:nth-child(5){background:var(--honey)}
+.ruleStrip span:last-child{border-radius:0 8px 8px 0}
+.listHead,.rowText,.scoreline{padding:10px 0;gap:10px;border-bottom:1px solid #e1e6de;font-size:14px}
+.listHead{padding:0 0 12px;color:var(--teal)}
+.sheet .pair h3{font-size:14px;letter-spacing:-.01em;color:#56736d}
+.lesson{width:100%;font-size:15px;justify-content:space-between;align-items:center;padding:11px 10px;gap:10px;border-radius:12px;min-height:48px}
+.lesson .num{color:var(--teal);font-family:system-ui;font-weight:680}
+.lesson .lessonName{flex:1;text-align:start}
+.lesson .result{display:flex;align-items:center;gap:4px;font-size:12px;color:#506b68}
+.lesson .icon{width:16px;height:16px}
+.lesson.current{background:#dbf0e6}
+.lesson.current .num{color:#126156}
+.textlink{width:100%;color:var(--teal);font-size:15px;margin-top:16px;min-height:44px;background:#f1f3ec;border-radius:14px}
+.recordTop{background:#e2f2e9;border-radius:15px;display:flex;align-items:center;gap:12px;padding:15px;margin-bottom:8px}
+.recordTop strong{font-size:30px}
+.scoreline{border:none;margin:14px 0 5px;padding-bottom:3px}
+.scoreline b{font-size:16px}
+.scoreline span{color:var(--mute)}
+.confirm{gap:9px;margin-top:22px}
+.confirm button{font-size:14px;padding:9px 8px;word-break:keep-all}
+.souvenir{position:relative;aspect-ratio:480/178;margin-top:3px;border-radius:16px;overflow:hidden}
+.seal{position:absolute;top:50%;left:21%;transform:translate(-50%,-50%) rotate(-9deg);border-radius:50%;width:60px;height:60px;display:grid;place-items:center;color:white;background:var(--teal);border:3px solid #fff6e2;box-shadow:0 0 0 1.5px var(--teal)}
+.seal .icon{width:33px;height:33px;stroke-width:2.5}
+.finishActions{display:grid;grid-template-columns:1fr 1fr;gap:13px 9px}
+.finishActions .primary{grid-column:1/-1}
+.finishActions .secondary{font-size:14px;padding:7px}
+.replay{display:flex;min-height:41px;margin:9px auto -8px;padding:6px 15px;font-size:14px;color:var(--teal)}
+.replay .icon{width:16px;height:16px}
+.miniBoard{max-width:270px;margin:5px auto 18px;--turn:10px}
+.miniBoard .cell{font-size:8cqw}
+.reviewStep{justify-content:center;margin-bottom:15px}
+.reviewText{min-height:3.4em}
+@media (hover:hover) {
+  .navbtn:hover,.tools button:not(:disabled):hover,.sheet .option:hover,.lesson:hover,.secondary:hover{background:#e0ebe4}
+  .primary:hover{background:#116d64}
+  #restart:not(:disabled):hover,.textlink:hover{color:#124e44}
+  .keys button:not(:disabled):hover{border-color:#559289}
+  #pick:hover{background:#fffef8}
+  .board:not(.miniBoard) .cell:not(.selected):hover:after{inset:3px;border:2px solid #569d9277;border-radius:7px}
+}
+@media(min-width:821px) and (max-height:750px) {
+  header{min-height:65px}
+  main{padding:16px 0;--edge:min(47vw,clamp(422px,100svh - 166px,520px));row-gap:13px}
+  .postcard{max-height:140px;aspect-ratio:3}
+  .coach{padding:18px 20px;gap:12px}
+  .details{gap:9px}
+  #instruction{font-size:17px}
+  .inputs{gap:10px}
+  .keys button{height:59px}
+}
+@media(max-width:930px) and (min-width:821px){
+  main{grid-template-columns:var(--edge) min(40vw,405px);column-gap:25px}
+  .coach{padding:18px;gap:16px}.details{gap:10px}.inputs{gap:12px}
+  .tools button{font-size:14px}.keys{gap:6px}.keys button{height:54px}
+}
+@media(max-width:820px),(max-height:610px){
+  .page{padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  header{min-height:60px;max-width:510px;border:none}
+  .brand{gap:8px}.brand>svg{width:32px;height:32px}
+  .brand strong{font-size:19px}.brand span{font-size:12px;margin-left:8px;padding-left:8px}
+  nav{gap:4px}
+  .navbtn{padding:0;min-height:40px;min-width:36px;font-size:13px}
+  #help span{display:none}
+  #settings{padding:0}#settings .icon{width:21px;height:21px}
+  #language{padding:0 7px;gap:4px;border:none;background:none}#language .icon{width:17px;height:17px}#language i{display:none}
+  main{display:flex;flex-direction:column;width:min(100%,clamp(300px,79svh - 308px - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 15px),510px));padding:3px 0 4px;gap:12px;margin:0}
+  .postcard{order:0;flex-shrink:0;aspect-ratio:auto;height:clamp(90px,13.8svh,143px);border-radius:17px}
+  .place{gap:5px;padding-left:5%}
+  #pick{height:32px;font-size:12px;gap:6px;padding:0 9px}
+  #pick>.icon,#pick i .icon{height:14px;width:14px}
+  h1{font-size:clamp(23px,7.25cqw,31px)}
+  .boardwrap{order:1}
+  .board{--turn:13px;box-shadow:0 4px 0 #234b431c,0 7px 14px -9px #16493d22}
+  .under{height:30px;gap:8px;font-size:12px;margin-top:7px}
+  .meter{max-width:136px;gap:2px}.meter i{height:5px}
+  #restart{font-size:12px;min-height:39px}
+  #restart .icon{width:14px}
+  .coach{order:2;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-items:start;gap:6px 5px;border-radius:16px;padding:10px 12px 11px;min-height:106px;flex-shrink:0;margin-top:-6px}
+  .kicker{gap:5px;font-size:14px;min-height:32px}
+  #guideIcon{height:26px;width:26px;border-radius:8px}
+  #guideIcon .icon{height:18px;width:18px}
+  .details{display:contents}
+  #ticks{position:absolute;top:0;right:13px;margin:0;gap:3px}
+  #ticks i{width:15px;height:3px;border-radius:0 0 3px 3px}
+  #instruction{grid-row:2;grid-column:1/-1;line-height:1.46;font-size:15px;letter-spacing:-.018em}
+  #hint{grid-row:1;grid-column:2;min-height:35px;width:auto;font-size:13px;gap:5px;padding:7px 10px;border-radius:11px;box-shadow:0 2px 0 #073f3d}
+  #hint .icon{width:16px;height:16px}
+  .inputs{order:3;gap:8px;margin-top:-4px}
+  .tools button{height:46px;font-size:14px;gap:5px}
+  .tools .icon{width:19px;height:19px}
+  .keys{gap:7px}
+  .keys button{height:clamp(49px,7.15svh,65px);font-size:27px;border-radius:13px}
+  .writing .keys button{font-size:21px}
+  #toast{bottom:max(92px,env(safe-area-inset-bottom));word-break:keep-all;text-wrap:pretty}
+  :lang(ja) #toast{word-break:normal}
+}
+@media(max-width:470px) {
+  .brand>div{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+  .brand strong{font-size:18px}
+  .brand span{font-size:11px;margin:0;padding:0;border:none;color:#5c716d}
+}
+@media(max-width:820px) and (max-height:762px),(max-height:610px){
+  .page{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  header{min-height:46px}
+  main{gap:7px;width:min(100%,clamp(264px,90svh - 292px - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 10px),420px));padding:1px 0 0}
+  .postcard{height:clamp(54px,10svh,82px);border-radius:13px}
+  .place{gap:1px;transform:none}#pick{height:28px}
+  h1{font-size:21px}
+  .coach{padding:6px 10px 7px;min-height:91px;gap:4px;margin-top:-3px;border-radius:13px}
+  .kicker{font-size:13px;min-height:32px}
+  #hint{min-height:32px;padding:5px 9px;font-size:12px}
+  #instruction,:lang(ja) #instruction{font-size:14px;line-height:1.4}
+  .under{height:24px;margin-top:6px}
+  #restart{min-height:32px}
+  .inputs{gap:5px;margin-top:-3px}.tools button{height:39px;font-size:13px}
+  .keys button{height:48px;font-size:24px;border-radius:11px}
+}
+@media(max-width:365px){
+  .page{padding-inline:11px}
+  .brand{gap:6px}.brand>svg{width:29px;height:29px}.brand strong{font-size:16px}
+  #language{padding:0 4px;font-size:12px}
+  .navbtn{min-width:34px}nav{gap:2px}
+  .kicker{font-size:12px}#instruction{font-size:14px}
+  #hint{font-size:12px;padding-inline:8px;gap:4px}
+  .tools button{font-size:13px;gap:4px}.keys{gap:5px}
+  .tools .toggle{display:none}
+  .sheet{padding:16px}.sheetTop h2{font-size:20px}
+  .lesson {padding-inline:6px;gap:6px;font-size:14px}
+}
+@media(max-width:345px) {
+  #langName{display:none}#language .icon{width:19px;height:19px}
+  .kicker{gap:3px;line-height:1.22}#guideIcon{width:21px;height:22px}
+  #hint .icon{width:14px;height:14px}
+  .lesson .result .icon{display:none}
+}
+@media(max-width:820px) and (max-height:620px) {
+  .page{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  header{min-height:40px}
+  main{gap:5px;width:min(100%,clamp(264px,100svh - 301px,315px));padding:0}
+  .postcard{height:54px}
+  h1{font-size:18px}#pick{height:25px;font-size:11px}
+  .under{height:22px;margin-top:5px}#restart{min-height:28px}
+  .coach{min-height:81px;gap:3px;padding:5px 8px}
+  #hint{min-height:29px}
+  .kicker{min-height:29px}
+  #instruction,:lang(ja) #instruction{font-size:13px;line-height:1.36}
+  .inputs{gap:3px}.tools button{height:35px}
+  .keys{gap:4px}.keys button{height:44px}
+}
+@media(min-width:560px) and (max-height:610px) and (orientation:landscape){
+  .page{
+    --landscape-edge:clamp(236px,100svh - 81px - env(safe-area-inset-top) - env(safe-area-inset-bottom),480px);
+    --gutter:clamp(11px,2.4vw,28px);
+    --content:min(100%,calc(var(--landscape-edge) + var(--gutter) + 418px));
+    padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))
+  }
+  header{width:var(--content);min-height:40px;max-width:none}
+  .brand>svg{width:27px;height:27px}.brand strong{font-size:16px}.brand span{font-size:12px}
+  main{width:var(--content);display:grid;grid-template-columns:min(46%,var(--landscape-edge)) minmax(0,1fr);
+    gap:clamp(6px,2.3svh,13px) var(--gutter);margin:auto 0;padding:0}
+  .postcard{height:clamp(58px,21svh,136px)}
+  .under{height:23px;margin-top:5px}
+  #restart{min-height:28px}
+  .coach,.inputs{margin:0}
+  .coach{align-content:center;grid-template-rows:auto auto}
+  .tools .toggle{display:none}
+  .keys{gap:5px}.keys button{height:clamp(43px,13.5svh,60px)}
+  #toast{bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <rect width="44" height="44" rx="13" fill="#115553"/>
+        <circle cx="22" cy="18" r="8.5" fill="#ffac69"/>
+        <path d="M5 23 Q11 20 17 22.5 T29 23 T39 22 V31 H5Z" fill="#115553"/>
+        <path d="M7 23 Q13 20.5 19 23 T31 23 T37 22 M11 28 Q16 26 21 28 T33 28.5 M17 33 Q21 32 26 33.5" fill="none" stroke="#fffbed" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <div><strong data-word="brand"></strong><span data-word="subtitle"></span></div>
+    </div>
+    <nav>
+      <button id="help" class="navbtn" data-ico="help" data-label="help"><span data-word="help"></span></button>
+      <button id="language" class="navbtn" data-ico="globe" data-label="language"><span id="langName"></span><i data-ico="down"></i></button>
+      <button id="settings" class="navbtn" data-ico="settings" data-label="settings"></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="postcard">
+      <div id="art" aria-hidden="true"></div>
+      <div class="place">
+        <button id="pick" data-ico="list" aria-haspopup="dialog"><span id="puzzleName"></span><i data-ico="down"></i></button>
+        <h1 id="mode"></h1>
+      </div>
+    </section>
+    <section class="boardwrap">
+      <div class="board" id="grid" role="group" aria-label="6×6"></div>
+      <div class="under">
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <span id="count"></span>
+        <button id="restart" data-ico="restart" data-label="restart"><span data-word="restart"></span></button>
+      </div>
+    </section>
+    <section class="coach" id="coach">
+      <div class="details" aria-live="polite" aria-atomic="true">
+        <div class="kicker">
+          <i id="guideIcon" data-ico="light"></i>
+          <strong id="guideTitle"></strong>
+          <span id="ticks" aria-hidden="true"></span>
+        </div>
+        <p id="instruction"></p>
+      </div>
+      <button id="hint" class="primary"><span id="hintLabel"></span><i id="hintIcon" data-ico="arrow"></i></button>
+    </section>
+    <section class="inputs">
+      <div class="tools">
+        <button id="undo" data-ico="undo" data-label="undo"><span data-word="undo"></span></button>
+        <button id="erase" data-ico="eraser" data-label="erase"><span data-word="erase"></span></button>
+        <button id="note" data-ico="pencil" data-label="note" aria-pressed="false"><span data-word="note"></span><i class="toggle"></i></button>
+      </div>
+      <div class="keys" id="keys" role="group"></div>
+    </section>
+  </main>
+  <div class="persistence" id="storageAlert" hidden role="status"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="sheet">
+    <div class="sheetTop">
+      <h2 id="dialogTitle"></h2>
+      <button class="close" id="dismiss" data-ico="close" data-label="close"></button>
+    </div>
+    <div id="inside"></div>
+  </div>
+</dialog>
+<noscript>JavaScript를 켜 주세요. JavaScript を有効にしてください。 Enable JavaScript to play.</noscript>
+<script id="solver">
+'use strict';
+// All indices are zero-based internally. Region ids are R0…R5, C0…C5, B0…B5.
+// Candidate deduction and cue construction never need a completed grid.
+const Engine = (() => {
+  const digits=[1,2,3,4,5,6];
+  const cells=Array.from({length:36},(_,i)=>i);
+  const row=i=>Math.floor(i/6), col=i=>i%6, box=i=>Math.floor(i/12)*2+Math.floor(col(i)/3);
+  const memberships=cells.map(i=>['R'+row(i),'C'+col(i),'B'+box(i)]);
+  const ids=['R','C','B'].flatMap(k=>digits.map(n=>k+(n-1)));
+  const houses=Object.fromEntries(ids.map(k=>[k,cells.filter(i=>memberships[i].includes(k))]));
+  const distinct=a=>[...new Set(a)].sort((a,b)=>a-b);
+  const near=cells.map(i=>distinct(memberships[i].flatMap(k=>houses[k])).filter(j=>j!==i));
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const copy=a=>JSON.parse(JSON.stringify(a));
+  function inspect(g) {
+    if (!Array.isArray(g)||g.length!==36||!cells.every(i=>Number.isInteger(g[i])&&g[i]>=0&&g[i]<=6)) return null;
+    const missing={}, open={};
+    for (const id of ids) {
+      const taken=houses[id].map(i=>g[i]).filter(Boolean);
+      if (new Set(taken).size!==taken.length) return null;
+      missing[id]=digits.filter(d=>!taken.includes(d));
+      open[id]=houses[id].filter(i=>!g[i]);
+    }
+    const candidates=cells.map(i=>g[i]?[]:digits.filter(d=>memberships[i].every(id=>missing[id].includes(d))));
+    if (cells.some(i=>!g[i]&&!candidates[i].length)) return null;
+    if (ids.some(id=>missing[id].some(d=>!open[id].some(i=>candidates[i].includes(d))))) return null;
+    return {g,missing,open,candidates};
+  }
+
+  // For a naked single choose the unit with fewest missing digits, then
+  // justify the elimination of each other missing digit with a visible peer.
+  function naked(state,cell,unit) {
+    const {g,missing,candidates}=state;
+    if (candidates[cell]?.length!==1) return null;
+    const digit=candidates[cell][0];
+    const bases=memberships[cell].slice().sort((a,b)=>missing[a].length-missing[b].length);
+    unit=unit||bases[0];
+    if (!bases.includes(unit)) return null;
+    const remaining=missing[unit], reasons=[];
+    for (const d of remaining) {
+      if (d===digit) continue;
+      const source=near[cell].find(i=>g[i]===d);
+      if (source===undefined) return null;
+      const shared=memberships[cell].find(id=>memberships[source].includes(id));
+      reasons.push({unit:shared,source,eliminate:[cell]});
+    }
+    return {method:'cell',cell,digit,unit,candidates:candidates[cell],remaining,reasons};
+  }
+
+  // A hidden single needs a proof for every *other* empty place in the unit.
+  // Use whole crossing boxes first for a line, then rows/columns in order.
+  function hidden(state,cell,unit) {
+    const {g,missing,open,candidates}=state;
+    if (candidates[cell]?.length<2 || !memberships[cell]?.includes(unit)) return null;
+    const method=unit[0]==='B'?'box':'line';
+    const other=open[unit].filter(i=>i!==cell);
+    if (!other.length) return null;
+    for (const digit of candidates[cell]) {
+      if (other.some(i=>candidates[i].includes(digit))) continue;
+      const order=method==='box'?['R','C']:['B',unit[0]==='R'?'C':'R'];
+      const pending=new Set(other),reasons=[];
+      for (const axis of order) {
+        for (let j=0;j<6;j++) {
+          const k=axis+j;
+          if (houses[k].includes(cell)) continue;
+          const eliminate=other.filter(i=>houses[k].includes(i));
+          if (!eliminate.some(i=>pending.has(i))) continue;
+          const source=houses[k].find(i=>g[i]===digit);
+          if (source===undefined) continue;
+          reasons.push({unit:k,source,eliminate});
+          eliminate.forEach(i=>pending.delete(i));
+        }
+      }
+      if (pending.size) continue;
+      // Prune a witness if another combination already covers the same cells.
+      for (let n=reasons.length-1;n>=0;n--) {
+        if (reasons[n].eliminate.every(x=>reasons.some((r,m)=>n!==m&&r.eliminate.includes(x)))) reasons.splice(n,1);
+      }
+      return {method,cell,digit,unit,candidates:candidates[cell],remaining:missing[unit],reasons};
+    }
+    return null;
+  }
+  function byRequest(state,method,cell,unit) {
+    if (!state || !Number.isInteger(cell) || !memberships[cell]) return null;
+    if (method==='cell') return naked(state,cell,unit);
+    if (method!=='box' && method!=='line') return null;
+    if (unit && (unit[0]==='B')!==(method==='box')) return null;
+    const region=unit?[unit]:memberships[cell].filter(k=>(k[0]==='B')===(method==='box'));
+    for (const id of region) {
+      const step=hidden(state,cell,id);
+      if (step) return step;
+    }
+    return null;
+  }
+  const prove=(g,method,cell,unit)=>byRequest(inspect(g),method,cell,unit);
+  function choose(state,request) {
+    if (!state) return null;
+    if (request) {
+      const fresh=byRequest(state,request.method,request.cell,request.unit);
+      if (fresh && (!request.digit || fresh.digit===request.digit)) return fresh;
+    }
+    const single=cells.find(i=>state.candidates[i].length===1);
+    if (single!==undefined) return naked(state,single);
+    for (const kind of ['box','line']) for (const i of cells) if (!state.g[i]) {
+      const s=byRequest(state,kind,i);
+      if (s) return s;
+    }
+    return null;
+  }
+  function next(g,request) { return choose(inspect(g),request); }
+
+  // The two approved boards have a teaching order but no embedded answers.
+  // The unit and cell select a question. A valid local proof must still exist.
+  const references=[
+    {digits:'006300300064160503050000600401541030', start:0,
+      order:'18C0 14R2 16R2 20B2 23R3 35R5 33R5 5C5 28B5 4R0 1R0 22C4 21R3 9C3 7R1 8R1 25C1 26R4'},
+    {digits:'004002062040045010600425050060006100', start:34,
+      order:'4C4 1C1 19R3 20R3 26C2 12B2 31C1 27R4 29R4 24R4 35B5 30R5 17R2 15R2 11C5 9R1 6R1 3C3 0R0'}
+  ];
+  function trace(givens,first,onlyN,order=[]) {
+    if (!first) return null;
+    const solution=givens.slice(),steps=[];
+    let step=first;
+    while (step) {
+      if (steps.length && onlyN && step.method!=='cell') return null;
+      steps.push(step);
+      solution[step.cell]=step.digit;
+      if (!solution.includes(0)) return {givens,steps,solution};
+      const guide=order[steps.length-1];
+      step=guide ? prove(solution,'cell',Number(guide.slice(0,-2)),guide.slice(-2)) : next(solution);
+    }
+    return null;
+  }
+
+  // Explicit unsigned arithmetic makes this stream independent of locale and host.
+  function rng(seed) {
+    let x=seed>>>0;
+    return limit=>{
+      x=(x+0x6d2b79f5)>>>0;
+      let t=Math.imul(x^(x>>>15),x|1);
+      t^=t+Math.imul(t^(t>>>7),t|61);
+      return Math.floor(((t^(t>>>14))>>>0)*limit/4294967296);
+    };
+  }
+  function shuffle(input,random) {
+    const out=input.slice();
+    for (let i=out.length-1;i>0;i--) {
+      const j=random(i+1);
+      [out[i],out[j]]=[out[j],out[i]];
+    }
+    return out;
+  }
+  // Search is used only to construct a filled grid. No solution search is
+  // available to the hint path. Newly carved boards must replay by singles.
+  function filled(random) {
+    const g=cells.map(()=>0);
+    function place(i) {
+      if (i===36) return true;
+      for (const d of shuffle(digits,random)) {
+        if (near[i].some(j=>g[j]===d)) continue;
+        g[i]=d;
+        if (place(i+1)) return true;
+        g[i]=0;
+      }
+      return false;
+    }
+    if (!place(0)) throw Error('No starting grid');
+    return g;
+  }
+  function findLesson(g,focus,axis) {
+    if (ids.some(k=>houses[k].every(i=>!g[i]))) return null;
+    const state=inspect(g);
+    if (!state) return null;
+    const singles=cells.filter(i=>state.candidates[i].length===1);
+    if (focus==='cell') {
+      for (const i of singles) {
+        if (!memberships[i].every(id=>state.open[id].length>=2)) continue;
+        const proof=naked(state,i);
+        if (proof.reasons.length>=1) return trace(g,proof,true);
+      }
+      return null;
+    }
+    if (singles.length) return null;
+    for (const i of cells) if (!g[i]) {
+      const id=focus==='box'?memberships[i][2]:memberships[i][axis==='R'?0:1];
+      const proof=hidden(state,i,id);
+      if (!proof || proof.reasons.length<2) continue;
+      const solved=trace(g,proof,focus==='box');
+      if (solved) return solved;
+    }
+    return null;
+  }
+  function permuteReference(which,random) {
+    const digit=[0,...shuffle(digits,random)];
+    const r=shuffle([0,2,4],random).flatMap(s=>shuffle([s,s+1],random));
+    const c=shuffle([0,3],random).flatMap(s=>shuffle([s,s+1,s+2],random));
+    const ref=references[which];
+    return cells.map(i=>digit[Number(ref.digits[6*r[row(i)]+c[col(i)]])]);
+  }
+  function generate(seed,focus) {
+    if (focus==='box' && (seed===61001 || seed===61002)) {
+      const ref=references[seed-61001],g=ref.digits.split('').map(Number);
+      return trace(g,prove(g,'box',ref.start),true,ref.order.split(' '));
+    }
+    const random=rng(seed),axis=seed%2?'R':'C';
+    // Carve a fresh layout, reject candidates with an easier opening than
+    // requested. Permuting vetted patterns bounds work on small devices.
+    for (let attempt=0,full;attempt<160;attempt++) {
+      if (attempt%32===0) full=filled(random);
+      const g=full.slice();
+      const holes=focus==='cell'?17+random(4):20+random(4);
+      for (const i of shuffle(cells,random).slice(0,holes)) g[i]=0;
+      if (focus!=='cell' && cells.some(i=>!g[i]&&digits.filter(d=>!near[i].some(j=>g[j]===d)).length===1)) continue;
+      const solved=findLesson(g,focus,axis);
+      if (solved) return solved;
+    }
+    for (let attempt=0;attempt<12;attempt++) {
+      const g=permuteReference(random(2),random);
+      const solved=findLesson(g,focus,axis);
+      if (solved) return solved;
+    }
+    throw new Error('No board for this lesson: '+focus+' '+seed);
+  }
+  function make(seed,focus) {
+    if (!Number.isInteger(seed) || seed<0 || seed>4294967295 || !['box','cell','line'].includes(focus)) throw TypeError('Invalid seed or lesson');
+    let board=generate(seed,focus);
+    if (!board) throw Error('Unverified lesson');
+    // Rotate the featured digit across a six-lesson block. Relabelling is a
+    // bijection, but still rebuild every proof from the new visible numbers.
+    const featured=[5,1,2,3,6,4][seed%6],first=board.steps[0];
+    if (first.digit!==featured) {
+      const g=board.givens.map(d=>d===featured?first.digit:d===first.digit?featured:d);
+      board=trace(g,prove(g,first.method,first.cell,first.unit),focus!=='line');
+      if (!board) throw Error('Cannot replay renamed puzzle');
+    }
+    return {seed,focus,...board};
+  }
+  let lessons;
+  function course() {
+    if (!lessons) lessons=['box','box','cell','cell','line','line'].map((focus,n)=>make(61001+n,focus));
+    return copy(lessons);
+  }
+
+  const methodNames={
+    box:['숨은 단일 · 구역','ブロックで探す','Hidden single · Box'],
+    cell:['단일 후보','候補が一つ','Naked single'],
+    line:['숨은 단일 · 줄','列と行で探す','Hidden single · Line']
+  };
+  const boxes=[
+    ['왼쪽 위','오른쪽 위','왼쪽 가운데','오른쪽 가운데','왼쪽 아래','오른쪽 아래'],
+    ['左上','右上','左中央','右中央','左下','右下'],
+    ['top-left','top-right','middle-left','middle-right','bottom-left','bottom-right']
+  ];
+  const langIndex=lang=>Math.max(0,['ko','ja','en'].indexOf(lang));
+  function region(id,li,numbered=false) {
+    const n=Number(id[1])+1;
+    if (id[0]==='R') return [n+'행',n+'行目','row '+n][li];
+    if (id[0]==='C') return [n+'열',n+'列目','column '+n][li];
+    const part=boxes[li][n-1];
+    return numbered?[part+' '+n+'번 구역',part+'の第'+n+'ブロック',part+' box '+n][li]
+      :[part+' 구역',part+'のブロック','the '+part+' box'][li];
+  }
+  function explain(grid,proof,lang) {
+    // Re-derive, then compare every witness and exclusion. No stale hint may
+    // remain after a move, an undo or a change to the original givens.
+    if (!proof) return [];
+    const {method,cell,digit:d,unit,reasons,candidates,remaining}=proof;
+    const current=prove(grid,method,cell,unit);
+    if (!current || !same(current,proof)) return [];
+    const li=langIndex(lang),name=region(unit,li),labels=methodNames[method],out=[];
+    const pick=(...strings)=>strings[li],list=a=>a.join(li===1?'、':', ');
+    const finalSound=[1,3,6].includes(d);
+    const isCell=method==='cell';
+    function frame(stage,k,body) {
+      const seen=reasons.slice(0,k);
+      out.push({key:method+'.'+stage,title:labels[li],body,zone:houses[unit].slice(),
+        witnesses:distinct(seen.map(r=>r.source)),
+        crossed:isCell?[]:distinct(seen.flatMap(r=>r.eliminate)),
+        target:isCell||stage==='answer'?cell:null});
+    }
+    if (isCell) {
+      frame('ask',0,remaining.length===1
+        ? pick(name+'에 빈칸이 하나 남았어요. 어떤 숫자가 빠졌을까요?',name+'の空きマスはあと一つ。何が入りますか？','What digit is missing from '+name+'?')
+        : pick(name+'의 표시한 칸을 보세요. 어떤 숫자가 들어갈까요?',name+'の印のマスに入る数字を探しましょう。','What fits in the marked cell in '+name+'?'));
+      if (reasons.length) {
+        const eliminated=list(reasons.map(r=>grid[r.source]));
+        frame('rule',reasons.length,pick(
+          name+'에 남은 수는 '+list(remaining)+'. 동그라미 친 수('+eliminated+')를 빼 보세요.',
+          name+'に残るのは'+list(remaining)+'です。丸で囲んだ数字（'+eliminated+'）を除きましょう。',
+          'Missing in '+name+' — '+list(remaining)+'. Rule out '+eliminated+' (circled).'));
+      }
+      frame('answer',reasons.length,pick(
+        name+'에서 이 칸에 들어갈 수는 '+d+'뿐이에요.',
+        name+'のこのマスには'+d+'だけが入ります。',
+        'Only '+d+' fits in this cell in '+name+'.'));
+    } else {
+      frame('ask',0,pick(name+'에서 '+d+(finalSound?'을':'를')+' 놓을 자리를 찾아보세요.',
+        name+'で、'+d+'が入るマスを探しましょう。','Where can '+d+' go in '+name+'?'));
+      for (const [j,r] of reasons.entries()) {
+        const from=region(r.unit,li,true);
+        frame('rule',j+1,pick(
+          from+'에 이미 '+d+(finalSound?'이':'가')+' 있어요. 빗금 친 칸은 제외하세요.',
+          from+'にはすでに'+d+'があります。斜線のマスを除きましょう。',
+          'There’s a '+d+' in '+from+'. Rule out the hatched cells.'));
+      }
+      frame('answer',reasons.length,pick(
+        '후보는 '+list(candidates)+'. '+name+'에서 '+d+(finalSound?'이':'가')+' 들어갈 자리는 여기뿐이에요.',
+        '候補は'+list(candidates)+'。'+name+'で'+d+'を置けるのはここだけです。',
+        'The candidates are '+list(candidates)+'. Only this spot in '+name+' can take '+d+'.'));
+    }
+    return out;
+  }
+  return {version:1, make, course, next, prove, explain, methodNames};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=Engine;
+</script>
+<script>
+'use strict';
+// Session data stays on this device. A retry may change the board but cannot
+// overwrite the first result, or make a viewed hint disappear from that result.
+const Session=(()=>{
+  const peers=(a,b)=> Math.floor(a/6)===Math.floor(b/6)||a%6===b%6||
+    (Math.floor(a/12)===Math.floor(b/12) && Math.floor(a%6/3)===Math.floor(b%6/3));
+  const limit=96;
+  const results=['solo','guided','assisted'];
+  function localDay(now=new Date()) {
+    return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  }
+  const isDate=value=>typeof value==='string' && /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value+'T00:00:00Z'));
+  const serial=value=>Date.parse(value+'T00:00:00Z')/86400000;
+  function visit(s,today) {
+    if (!isDate(today)) return;
+    if (serial(today)-serial(s.firstDay)===1) s.returned=true;
+    s.lastDay=today;
+  }
+  function fresh(p) {
+    return {
+      seed:p.seed, guided:p.seed%2===1, grid:p.givens.slice(), notes:Array(36).fill(0),
+      history:[], assisted:false, first:null, done:false, started:false
+    };
+  }
+  function validSnapshot(s,p) {
+    return s && Array.isArray(s.grid) && s.grid.length===36 &&
+      Array.isArray(s.notes) && s.notes.length===36 &&
+      p.givens.every((v,i)=> Number.isInteger(s.grid[i]) && s.grid[i]>=0 && s.grid[i]<=6 &&
+        (!v||s.grid[i]===v) && Number.isInteger(s.notes[i]) && s.notes[i]>=0 && s.notes[i]<64 &&
+        (!s.grid[i]||!s.notes[i]));
+  }
+  function restore(raw,p) {
+    const r=fresh(p);
+    if(!validSnapshot(raw,p)||raw.seed!==p.seed) return r;
+    r.grid=raw.grid.slice();
+    r.notes=raw.notes.slice();
+    r.history=Array.isArray(raw.history)?raw.history.slice(-limit).filter(x=>validSnapshot(x,p))
+      .map(x=>({grid:x.grid.slice(),notes:x.notes.slice()})):[];
+    r.started=raw.started===true;
+    r.assisted=raw.assisted===true;
+    r.done=r.grid.every((v,i)=>v===p.solution[i]);
+    if(results.includes(raw.first) && (r.guided===(raw.first==='guided')))r.first=raw.first;
+    if(r.done && !r.first)r.first=result(r);
+    return r;
+  }
+  function open(ps,json,day=localDay()) {
+    let saved;
+    try { saved=JSON.parse(json); } catch { saved=null; }
+    if (saved?.version!==1 || !Array.isArray(saved.rounds)) saved={};
+    const s={
+      version:1, current:Number.isInteger(saved.current)&&ps[saved.current]?saved.current:0,
+      lang:['ko','ja','en'].includes(saved.lang)?saved.lang:'ko',sound:saved.sound===true,
+      firstDay:isDate(saved.firstDay)?saved.firstDay:day,lastDay:day,returned:saved.returned===true,
+      rounds:ps.map((p,i)=>restore(saved.rounds?.[i],p))
+    };
+    visit(s,day);
+    return s;
+  }
+  function conflicts(grid) {
+    const out=[];
+    grid.forEach((v,i)=>{
+      if (v && grid.some((x,j)=>x===v && i!==j && peers(i,j)))out.push(i);
+    });
+    return out;
+  }
+  const pencils=(r,i)=>[1,2,3,4,5,6].filter(d=>r.notes[i]&(1<<(d-1)));
+  const result=r=>r.guided?'guided':r.assisted?'assisted':'solo';
+  function edit(r,p,i,d,mode='number') {
+    if(r.done||!Number.isInteger(i)||i<0||i>35||!Number.isInteger(d)||d<0||d>6||p.givens[i])return false;
+    const pencil=mode==='note' && d!==0;
+    if((pencil&&r.grid[i])||(!pencil&&d===r.grid[i]&&(d||!r.notes[i])))return false;
+    r.history.push({grid:r.grid.slice(),notes:r.notes.slice()});
+    if (r.history.length>limit)r.history.shift();
+    r.started=true;
+    if(pencil) r.notes[i]^=1<<(d-1);
+    else {
+      r.grid[i]=d;
+      r.notes[i]=0;
+      if(d)for(let j=0;j<36;j++)if(peers(i,j))r.notes[j]&=~(1<<(d-1));
+    }
+    if (r.grid.every((v,j)=>v===p.solution[j])) {
+      r.done=true;
+      if(!r.first)r.first=result(r);
+    }
+    return true;
+  }
+  function undo(r) {
+    if(!r.history.length||r.done)return false;
+    Object.assign(r,r.history.pop());
+    return true;
+  }
+  function assist(r) {
+    if(!r.done && !r.guided)r.assisted=true;
+  }
+  function restart(r,p) {
+    const {first,assisted}=r;
+    Object.assign(r,fresh(p),{first,assisted:!first&&assisted});
+  }
+  return {open,edit,assist,undo,restart,pencils,conflicts,result,visit,localDay};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=Session;
+'use strict';
+// Original tide mark, coastline, rail bridge and mountain skylines.
+// Inline paths keep the printed scenes available without a network or font.
+const Graphics=(()=>{
+  const icons={
+    help:'<circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.8 2.8 0 0 1 5.5.6C14.8 12 12 12 12 14m0 3v.05"/>',
+    globe:'<circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.3" ry="9.3"/><path d="M3 12h18"/>',
+    settings:'<path d="m10 2-.6 2.2-2 .9-2.1-1.2-2.5 3.7 1.7 1.8v4.8L2.9 16l2.3 3.8 2.3-1 1.9 1L10 22h4l.6-2.3 2-1 2.2 1.1 2.4-3.8-1.7-1.9V9.5l1.7-1.8-2.4-3.8-2.2 1.2-2-.9L14 2Z"/><circle cx="12" cy="12" r="3.5"/>',
+    down:'<path d="m6 9 6 6 6-6"/>',arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="m15 5-7 7 7 7"/>',
+    list:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    pencil:'<path d="M3.4 20.6 4.6 15 16 3.6a2.2 2.2 0 0 1 3.1 0l1.3 1.3a2.2 2.2 0 0 1 0 3.1L9 19.4zM13.7 6l4.4 4.4M5 15l4 4"/>',
+    undo:'<path d="M3 9h11.2c8.6 0 8.6 11 0 11H10M8 4 3 9l5 5"/>',
+    eraser:'<path d="m3 13 9-9q1.5-1.5 3 0l5 5q1.5 1.5 0 3l-8 8H7l-4-4q-1.5-1.5 0-3Zm5-5 8 8m-5 4h10"/>',
+    restart:'<path d="M3 4v6h6M3.8 9A8.5 8.5 0 1 1 4 16"/>',
+    light:'<path d="M9 17c0-3-3.5-3.9-3.5-8A6.5 6.5 0 0 1 18.5 9c0 4.1-3.5 5-3.5 8zM10 20h4m-3 2h2M11 14V11L9.6 9.5M13 14V11l1.4-1.5"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    check:'<path d="m4 12 5 5L20 6"/>',
+    wave:'<path d="M2 8q3 3 6 0t7 0 7 0M2 13q3 3 6 0t7 0 7 0M2 18q3 3 6 0t7 0 7 0"/>',
+    star:'<path d="m11 2 2.5 7 6.5 2.5-6.5 2.6L11 21l-2.5-6.9L2 11.5 8.5 9zm8 14v5m-2.5-2.5h5"/>',
+    alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/>',
+    volume:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
+    book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>',
+    chart:'<path d="M5 20v-6m7 6V4m7 16V9"/>',
+    pause:'<path d="M7 5v14M17 5v14"/>'
+  };
+  const icon=name=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]||''}</svg>`;
+  const trees=(x,y,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})" fill="currentColor">
+     <path d="M0 2v-22l-4 2 3-6-4 2 4-9-2 1 4-12 4 12-2-1 4 9-4-2 3 6-4-2L2 2z"/>
+     <path d="M-9 0v-9l-5 2 4-8-3 1 4-7-2 1 3-9 3 9-2-1 4 8-3-1 4 8-5-3V0z"/>
+     <path d="M9 1v-11l-4 2 4-8-2 1 4-13 4 13-3-1 4 8-5-2V1z"/></g>`;
+  function sea(id) {
+    return `<g>
+      <circle cx="326" cy="79" r="39" fill="#ff9862"/>
+      <path d="M200 89q18-13 38-6c17-16 44-9 50-2l6 3h16q6 0 10 4zM367 53c11-2 13-10 28-8q13-18 39-5c16 1 21 7 32 8l14 5z" fill="#fff7db" opacity=".76"/>
+      <path fill="#abcac1" d="m100 128 49-8 26-10 11-2 15-7 17-3 30-12 12 5 11 2 15 7 8-1 22 10 33 5 32-15 29-2 19-11 31-2 30-8v70H100z"/>
+      <path fill="#6ca49e" d="m-10 103 31 5 20 6 17-2 28 7 53-5 27-11 11 1 24-7 12 5 15-1 24 12 11-1 22 11 25 6H-10z"/>
+      <path d="M0 123H480V185H0Z" fill="url(#water${id})"/>
+      <path fill="#ffe5ad" d="M291 123h68l-14 2 12 2-46 1 20 2 19 1-26 2h-24l15-2-10-2 1-3-18-1zm21 13h28l-10 2h-31zm-33 7h44l-20 2zm6 10h23l-7 2h-29zm-38 15h52l-36 2z"/>
+      <path d="M20 131h60m15 8h67m-134 5h30m135-17h57m15 13h34m-163 20h70m58-7h-32m-92 14H67m246-10h31m-69-25h17m-155 10h42m135 5h31m-150 5h28" fill="none" stroke="#fff5da" stroke-width="1.8" opacity=".8" stroke-linecap="round"/>
+      <g transform="translate(248 134)"><path d="M-14 0h26l-6 4H-8Z" fill="#245858"/><path d="M0-24v22h-13zM2-20l8 18H2Z" fill="#fffbea"/><path d="M0-24v26" stroke="#386a68"/></g>
+      <path d="M0 131q48 2 90 19l31 3 27 8 6 5 37 6 28 9H0Z" fill="#47817c"/>
+      <path d="M437 100l43-22v100H290l12-11 22-10 7-12 25-8 15-19 13 1 15-10 19 1z" fill="#246461"/>
+      <path d="m329 152 10-15 21-3 10-21 20-3 27 3 45-8 26 4v13l-72 5-40 1-14 13z" fill="#65927a"/>
+      <g transform="translate(391 35)">
+        <path d="M-16 79h34L9 22H-8Z" fill="#fff9e6"/>
+        <path d="M9 22 18 79H5L3 22Z" fill="#ded9c4"/>
+        <path d="M-10 35h21l2 14h-25Z" fill="#e86842"/>
+        <path d="M5 35h6l2 14H5Z" fill="#bb5039"/>
+        <path d="M-2 79V67q3-4 6 0v12zm1-21v-6h3v6zm0-16v-4h3v4zm-12-18v-4h26v4z" fill="#174747"/>
+        <rect x="-8" y="9" width="16" height="11" fill="#fff6b1" stroke="#204d4b" stroke-width="2"/>
+        <path d="M-11 9-3 2h6l8 7Z" fill="#dd5839"/>
+        <path d="M0 2v-5m-3 13v9m6-9v9m-15 1v-4h24v4" stroke="#164343" stroke-width="1.5" fill="none"/>
+      </g>
+      <path fill="#f9eccc" d="M406 101h29v14h-29Z"/><path fill="#dc5a3b" d="m403 102 6-8h20l8 8Z"/><path fill="#235356" d="M411 106h4v6h-4zm10 0h5v9h-5z"/>
+      <g color="#1d5351">${trees(466,112,1.18)}${trees(448,116,.76)}${trees(359,140,.58)}</g>
+      <path fill="#113f41" d="m479 110-11 8-24 4-22 10-19-2-10 4-17 11-11 12-20 6-7 4-23 13h165z"/>
+      <path fill="#386659" d="m423 132-26 5-8 5 10 2 13-3 10-5 14 1 11-5 18-8-15 2-12 5z"/>
+      <path fill="#235351" d="M0 142q32-5 61 10l40 9 68 19H0Z"/>
+      <path d="M272 51q6-2 10 5 3-7 10-8m-38 19q4-2 8 2 2-5 7-6m25-31q5 1 7 5 3-4 8-4" fill="none" stroke="#294f49" stroke-linecap="round" stroke-width="2.4"/>
+    </g>`;
+  }
+  function rail(id) {
+    const train=Array.from({length:3},(_,k)=>`<g transform="translate(${269+k*52} 87)">
+       <rect width="51" height="19" rx="3" fill="#f9f4dc"/>
+       <rect width="51" y="12" height="5" fill="#db5a37"/>
+       <path d="M1 0h48" stroke="#17474d" stroke-width="2"/>
+       ${[4,14,24,34,43].map(x=>`<rect x="${x}" y="4" width="6" height="6" rx="1" fill="#356c77"/>`).join('')}
+       <path d="M6 19h8m20 0h8" stroke="#123e44" stroke-width="4"/>
+     </g>`).join('');
+    return `<circle cx="337" cy="66" r="28" fill="#ffda8a"/>
+      <path d="M151 102 225 65l28-13 22 11 22-14 57 30 42-51 23 19 19-4 42 24v64H157Z" fill="#96bac4"/>
+      <path d="m355 80 41-52 24 20 20-4-23 16-4-8-8 4-13-16-5 15-11 5 1 3Z" fill="#fffbeb"/>
+      <path d="M132 121 233 90l25-18 48 11 30-14 43 11 61-19 40 12v60H132Z" fill="#649493"/>
+      <path d="M0 106q71 13 129 6l91-18 46 3 40 24 46-18 21 8 76-28 31 2v60H0Z" fill="#3f726f"/>
+      <path d="M0 124h480v60H0Z" fill="url(#water${id})"/>
+      <path d="M65 136h160m46-4h13m64 25h46m-256-6h70m56-4h48m23-6h64m-148 25h41" stroke="#e4f4e1" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+      <path d="M228 106H470v7H228Z" fill="#173e49"/>
+      <path d="M244 112v41h10v-41zm59 0v37h11v-37zm61 0v36h11v-36zm61 0v30h11v-30z" fill="#305660"/>
+      <path d="M240 114h206M252 125l25-12 26 12 36-12 25 12 27-12 35 12" fill="none" stroke="#305660" stroke-width="3"/>
+      ${train}
+      <path d="M318 87 325 81 332 87M214 81h252" fill="none" stroke="#335864" stroke-width="1.4"/>
+      <path fill="#447960" d="m-10 114 158-14 27-2 19 3 39-8 40 20-41 14-18 21-39 11-26 21H-5Z"/>
+      <path fill="#185453" d="M480 94q-30-8-55 17l-16 28-38 11-78 28h187zM0 137l45-7 67 31 31 3 42 14H0z"/>
+      <g color="#1b5351">${trees(453,126,1.32)}${trees(202,132,.82)}${trees(220,124,.62)}${trees(471,116,1.45)}</g>
+      <path d="M220 143h25m41 14h61m-89 12h-38" stroke="#d7edf0" stroke-width="2.5"/>
+      <path d="M210 42q7 0 9 5 3-6 9-7m31 0q5 0 8 3 1-5 8-6" fill="none" stroke="#396463" stroke-width="2.3" stroke-linecap="round"/>`;
+  }
+  function ridge() {
+    return `<circle cx="318" cy="73" r="33" fill="#ffe2a1"/>
+      <path d="M120 133 226 86l29-5 34-20 38 29 24-4 41 18 88-27v108H120Z" fill="#a1a2bd"/>
+      <path d="m0 112 105 6 57-10 82-2 55-14 46 15 61-23 48 15 26-1v83H0Z" fill="#707d9c"/>
+      <path d="m194 150 59-32 23 2 29 10 53-13 87-19 35 4v78H176Z" fill="#496585"/>
+      <path d="M235 102 493 4M227 105 493 15" stroke-width="1.8" stroke="#284360"/>
+      <g transform="translate(387 47)">
+        <path d="M-5 0h13L0 6v13m-7 0h14" fill="none" stroke-width="3" stroke="#1b3d5d"/>
+        <rect x="-22" y="19" width="44" height="36" rx="10" fill="#fe774e"/>
+        <rect x="-18" y="23" width="36" height="17" rx="5" fill="#ffedbc"/>
+        <path d="M-5 23v17M7 23v17m-24 17h34" stroke="#a6422b" stroke-width="3"/>
+        <path d="M-15 45h19" stroke="#ffdc96" stroke-width="2"/>
+      </g>
+      <path d="M0 113q109-18 207 16t89 41l11 8H0Z" fill="#304f67"/>
+      <g color="#23465d">${trees(238,156,1.04)}${trees(270,170,.89)}${trees(221,150,.75)}</g>
+      <path d="m310 178 170-68v68z" fill="#1d3b50"/>
+      <g color="#1b3b50">${trees(416,155,.8)}${trees(455,139,1.46)}${trees(437,144,.9)}${trees(354,173,.65)}${trees(471,130,1.84)}</g>
+      <path d="M222 55h8m-4-4v8m29-23h6m-3-3v6m174 32h8m-4-4v8" stroke="#fffae8" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  function scene(pair,suffix='main') {
+    const id=pair+suffix;
+    const [top,base,shade,light,deep]=[
+      ['#f9c694','#ffebb9','#fff1cf','#93c5b8','#388c88'],
+      ['#92cdde','#fff4d5','#edf4dc','#86c6bf','#508e94'],
+      ['#8f98c3','#fac99b','#f8e7da','#b3acb9','#52567c']
+    ][pair];
+    return `<svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky${id}" x2="0" y2="100%"><stop stop-color="${top}"/><stop offset=".7" stop-color="${base}"/></linearGradient>
+        <linearGradient id="water${id}" x2="0" y2="100%"><stop stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></linearGradient>
+        <linearGradient id="haze${id}"><stop stop-color="${shade}" stop-opacity=".96"/><stop offset=".33" stop-color="${shade}" stop-opacity=".84"/><stop offset=".62" stop-color="${shade}" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="480" height="178" fill="url(#sky${id})"/>
+      ${[sea,rail,ridge][pair](id)}
+      <rect width="480" height="178" fill="url(#haze${id})"/>
+    </svg>`;
+  }
+  return {icon,scene};
+})();
+'use strict';
+const Words={
+  brand:['한 수 더','もう一手','One More Move'],
+  subtitle:['미니 스도쿠','ミニナンプレ','Mini Sudoku'],
+  language:['언어','言語','Language'],
+  settings:['설정','設定','Settings'],
+  help:['게임 방법','遊び方','How to play'],
+  close:['닫기','閉じる','Close'],
+  menu:['퍼즐 목록','問題一覧','Puzzle list'],
+  puzzle:['퍼즐','問題','Puzzle'],
+  pair:['쌍','ペア','Pair'],
+  modeA:['함께 풀기','一緒に解く','Guided'],
+  modeB:['혼자 풀기','自分で解く','Practice'],
+  lesson1:['구역에 숨은 수','ブロックの中で','Hidden in a box'],
+  lesson2:['한 칸에 남는 수','マスに残る数字','One candidate'],
+  lesson3:['한 줄에 숨은 수','行と列の中で','Hidden in a line'],
+  undo:['되돌리기','元に戻す','Undo'],
+  erase:['지우기','消す','Erase'],
+  note:['메모','メモ','Notes'],
+  noteOn:['메모 켜짐 · 후보 숫자를 눌러 보세요.','メモがオンです。候補を入力しましょう。','Notes on. Tap a digit to mark a candidate.'],
+  noteOff:['메모 꺼짐','メモをオフにしました。','Notes off'],
+  noteFilled:['빈칸을 골라 후보를 적어 보세요.','空きマスを選んでメモしましょう。','Pick an empty cell to add notes.'],
+  keys:['숫자 입력','数字を入力','Number pad'],
+  grid:['스도쿠 판','盤面','Sudoku board'],
+  given:['주어진 수','最初の数字','Clue'],
+  entry:['입력한 수','入れた数字','Entered'],
+  blank:['빈칸','空きマス','Empty'],
+  conflict:['숫자가 겹쳐요','数字が重複しています','Repeated digit'],
+  row:['행','行目','row'],
+  col:['열','列目','column'],
+  rowPos:['행','行','Row'],
+  colPos:['열','列','Column'],
+  cell:['칸','マス','Cell'],
+  hintMark:['해설에서 표시한 칸','解説の対象','Target cell'],
+  ruled:['이 수를 놓을 수 없음','この数字は置けません','Ruled out for this digit'],
+  source:['근거가 되는 수','手がかりの数字','Supporting digit'],
+  area:['살펴볼 곳','注目する場所','Focus area'],
+  pickEmpty:['먼저 빈칸을 골라 주세요.','先に空きマスを選んでください。','Select an empty cell first.'],
+  fixed:['주어진 숫자는 바꿀 수 없어요.','最初の数字は変えられません。','Clues cannot be changed.'],
+  progress:['채운 칸','埋めたマス','Filled'],
+  restart:['다시 시작','やり直す','Restart'],
+  restartPrompt:['이 판을 처음부터 풀까요?','最初から解き直しますか？','Restart this puzzle?'],
+  restartBody:['이 판에 입력한 수와 메모가 사라져요. 해설 열람 여부와 첫 완주 기록은 남아요.','この問題の入力とメモを消します。初回のヒント利用とクリア記録は残ります。','This clears your entries and notes for this puzzle. Your first result and hint use are kept.'],
+  cancel:['취소','キャンセル','Cancel'],
+  assisted:['도움받아 풀기','ヒントあり','With help'],
+  solo:['혼자 해결','自力でクリア','Unassisted'],
+  assistAsk:['해설을 볼까요?','解説を見ますか？','Open the explanation?'],
+  assistNote:['해설을 열면 이번 판은 ‘도움받아 풀기’로 기록돼요.','解説を見ると、今回は「ヒントあり」で記録されます。','Opening the explanation marks this attempt as assisted.'],
+  keep:['계속 혼자 풀기','自分で続ける','Keep trying'],
+  welcomeB:['스스로 한 수','自分の力で','Your turn'],
+  introB:['원하는 곳부터 풀어 보세요. 막히면 해설을 열 수 있어요.','好きなマスから始めましょう。迷ったら解説を開けます。','Start anywhere. Open the explanation if you get stuck.'],
+  introHelp:['필요할 때 한 수씩 해설을 확인하세요.','迷ったら一手ずつ解説を確認できます。','Open an explanation whenever you need another clue.'],
+  step:['한 단계 더','次のヒント','Next hint'],
+  why:['이유 보기','理由を見る','Show why'],
+  reveal:['한 수 확인','一手を見る','Reveal move'],
+  rewind:['단서 다시 보기','ヒントを再確認','Review hints'],
+  previous:['이전 단계','一つ前へ','Previous step'],
+  explain:['해설 보기','解説を見る','Explain'],
+  review:['첫 수 복기','初手を振り返る','Review opening'],
+  reviewed:['첫 판의 배치를 기준으로 봅니다.','最初の配置で確認します。','Reviewing the starting grid.'],
+  again:['다시 풀기','もう一度解く','Play again'],
+  nextMove:['다음 한 수','次の一手','Next move'],
+  good:['잘 찾았어요','正解です','Well spotted'],
+  dupBody:['표시한 수가 같은 줄이나 구역에서 겹쳐요. 한 번 확인해 보세요.','同じ行・列・ブロックに重複した数字があります。印を確認しましょう。','A digit repeats in a row, column or box. Check the marked cells.'],
+  checkTitle:['다시 살펴볼 칸','見直すマス','Check this cell'],
+  mistake:['앞서 넣은 수를 다시 살펴보세요. 표시한 칸을 고치면 해설을 이어갈 수 있어요.','印のついたマスの数字を見直すと、解説を続けられます。','Recheck the marked entry to continue with the explanation.'],
+  almost:['판을 다시 볼까요?','盤面を確認しましょう','Check the board'],
+  incomplete:['아직 맞지 않는 칸이 있어요. 중복된 숫자를 확인하세요.','まだ合っていないマスがあります。重複を確認しましょう。','Some entries still conflict. Check for repeated digits.'],
+  dead4:['여기에 2를 놓으면 구역 안에 4를 놓을 자리가 사라져요.','ここに2を入れると、ブロックで4を置く場所がなくなります。','Placing 2 here would leave no space for 4 in the box.'],
+  done:['완성','クリア','Solved'],
+  doneA:['한 수를 익혔어요','コツをつかみました','Lesson complete'],
+  doneSolo:['혼자 다 풀었어요!','自力で解けました！','Solved on your own!'],
+  doneHelp:['끝까지 풀었어요','最後まで解けました','Puzzle complete'],
+  doneAText:['이제 다른 판에서 같은 요령을 써 보세요.','次は別の問題で、同じコツを試しましょう。','Now try the same idea on a new grid.'],
+  doneBText:['한 쌍을 완성했어요. 다음 퍼즐로 이어가 볼까요?','ペアをクリアしました。次の問題に進みましょう。','You finished a pair. Ready for another?'],
+  singleText:['처음 배치에서 한 수를 다시 살펴볼 수 있어요.','初期盤面で最初の一手を振り返れます。','Review the opening move from the starting grid.'],
+  allDone:['여섯 판을 다 풀었어요!','全6問クリア！','All six solved!'],
+  allText:['세 가지 풀이법을 모두 연습했어요. 기록을 보거나 원하는 판을 다시 풀어 보세요.','3つの解き方を練習しました。記録を見たり、好きな問題をもう一度解いたりできます。','You practised three techniques. See your results or play another round.'],
+  nextA:['복습판으로','自分で解いてみる','Try it solo'],
+  nextB:['다음 퍼즐','次の問題','Next puzzle'],
+  record:['나의 기록','記録','My results'],
+  recordFor:['첫 완주 기록','初回クリアの記録','First results'],
+  returnDay:['다음 날 재방문','翌日の再訪','Next-day visit'],
+  firstDay:['처음 연 날','初回の日付','First visit'],
+  yes:['확인됨','あり','Yes'], no:['기록 없음','記録なし','Not recorded'],
+  new:['시작 전','未プレイ','New'], playing:['푸는 중','途中','In progress'],
+  local:['이 브라우저에만 자동 저장됩니다.','このブラウザにのみ自動保存します。','Saved in this browser only.'],
+  noSave:['저장을 사용할 수 없어 이 창을 닫으면 진행 상황이 사라져요.','保存できないため、この画面を閉じると進み具合が失われます。','Storage is unavailable. Progress will be lost when you close this page.'],
+  sound:['효과음','効果音','Sound effects'],on:['켜기','オン','On'],off:['끄기','オフ','Off'],
+  how1:['숫자 1부터 6까지','1から6まで','Digits 1 to 6'],
+  rule1:['가로줄, 세로줄, 굵은 선 안의 2행×3열 구역마다 1부터 6까지 한 번씩 채우세요.','各行、各列、太線で囲まれた縦2マス×横3マスのブロックに、1〜6を一つずつ入れます。','Use 1–6 once in every row, column and box. Each thick-bordered box is two rows tall and three columns wide.'],
+  how2:['먼저 칸, 그다음 숫자','マスを選んで数字を入力','Cell first, then digit'],
+  rule2:['빈칸을 고른 뒤 숫자를 누르세요. 메모를 켜면 후보를 적고 지울 수 있어요. 키보드 방향키와 숫자 키도 사용할 수 있어요.','空きマスを選んでから数字を押します。メモで候補を書き込んだり消したりできます。矢印キーと数字キーにも対応しています。','Select an empty cell, then a digit. Turn on Notes to toggle candidates. You can also use the arrow and number keys.'],
+  how3:['한 판은 함께, 다음 판은 혼자','一緒に解いてから自力で挑戦','Learn, then practise'],
+  rule3:['해설에서 동그라미는 근거가 되는 수, 빗금은 제외한 칸, 점선은 살펴볼 칸이에요. 다음 판에서는 해설 없이 도전하세요. 메모와 되돌리기는 자유예요.','解説では丸印が手がかりの数字、斜線が除外したマス、点線が注目するマスです。次の問題は自力で挑戦。メモと元に戻す操作は自由です。','Circles mark clues, hatching rules out cells and a dashed border marks the target. Try the next puzzle on your own. Notes and undo are always allowed.'],
+  understood:['알겠어요','わかりました','Got it'],
+  chapter:['현재 퍼즐','現在の問題','Current puzzle']
+};
+'use strict';
+(() => {
+  const $=selector=>document.querySelector(selector);
+  const all=selector=>Array.from(document.querySelectorAll(selector));
+  const {icon,scene}=Graphics;
+  const E=Engine, S=Session, puzzles=E.course();
+  const storeKey='hansudeo.six.v1';
+  const languages=['ko','ja','en'], names=['한국어','日本語','English'];
+  let data=null, storageOK=true;
+  try {data=localStorage.getItem(storeKey);}catch{storageOK=false;}
+  const session=S.open(puzzles,data);
+  const t=word=>Words[word][languages.indexOf(session.lang)];
+  const localNumber=n=>String(n).padStart(2,'0');
+  const p=()=>puzzles[session.current], r=()=>session.rounds[session.current];
+  const allFinished=()=>session.rounds.every(x=>!!x.first);
+  const solvedCount=()=>session.rounds.filter(x=>x.first).length;
+  const practiceNext=()=>r().guided&&!session.rounds[session.current+1]?.first;
+  const nextLabel=()=>allFinished()?'record':practiceNext()?'nextA':'nextB';
+  const mode=round=>t(round.guided?'modeA':'modeB');
+  const firstRecord=round=>round.first?t(round.first==='guided'?'done':round.first):t(round.started?'playing':'new');
+  let selected=-1, writing=false, helpActive=false, hintStep=0, reviewed=null;
+  let popup='',reviewStep=0, lessonArt=-1, toastID, ctx;
+  const dialog=$('#modal'), grid=$('#grid'), keys=$('#keys'), panel=$('#inside');
+  const save=()=>{
+    try {localStorage.setItem(storeKey,JSON.stringify(session));storageOK=true;} catch {storageOK=false;}
+    $('#storageAlert').hidden=storageOK;
+    $('#storageAlert').textContent=storageOK?'':t('noSave');
+  };
+  function notify(message) {
+    const el=$('#toast');
+    clearTimeout(toastID);
+    el.textContent=message;
+    el.classList.toggle('show',!!message);
+    if(message)toastID=setTimeout(()=>el.classList.remove('show'),2800);
+  }
+  function chime(kind='key') {
+    if(!session.sound)return;
+    try {
+      const Audio=window.AudioContext||window.webkitAudioContext;
+      if(!Audio)return;
+      ctx=ctx||new Audio();
+      if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+      const notes=kind==='end'?[392,493.88,587.33,783.99]:kind==='note'?[659.25]:[523.25];
+      notes.forEach((hz,n)=>{
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        const now=ctx.currentTime+n*.12;
+        osc.type='sine';osc.frequency.value=hz;
+        gain.gain.setValueAtTime(0,now);
+        gain.gain.linearRampToValueAtTime(.035,now+.008);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+(notes.length>1 ? .65 : .23));
+        osc.connect(gain);gain.connect(ctx.destination);
+        osc.start(now);osc.stop(now+.75);
+      });
+    }catch{ /* Sound is optional. */ }
+  }
+  function localize() {
+    document.documentElement.lang=session.lang;
+    document.title=t('brand')+' '+t('subtitle');
+    for(const el of all('[data-word]'))el.textContent=t(el.dataset.word);
+    for(const el of all('[data-label]'))el.setAttribute('aria-label',t(el.dataset.label));
+    const currentName=names[languages.indexOf(session.lang)];
+    $('#langName').textContent=currentName;
+    $('#language').setAttribute('aria-label',t('language')+' · '+currentName);
+    keys.setAttribute('aria-label',t('keys'));
+    grid.setAttribute('aria-label','6×6 '+t('grid'));
+  }
+  // Both the interactive board and opening review use the same evidence view.
+  function labelAt(i,info) {
+    const row=1+Math.floor(i/6),col=i%6+1;
+    const at=session.lang==='en'?'Row '+row+' column '+col:row+t('row')+' '+col+t('col');
+    return at+', '+info.filter(Boolean).join(', ');
+  }
+  function createGrid(host,playable) {
+    const entries=[];
+    for(let i=0;i<36;i++) {
+      const el=document.createElement(playable?'button':'div');
+      if(playable){
+        el.type='button';
+        el.id='cell-'+i;
+        el.addEventListener('click',()=>select(i));
+      }else el.setAttribute('role','img');
+      host.append(el); entries.push(el);
+    }
+    return entries;
+  }
+  const squares=createGrid(grid,true);
+  const nums=[1,2,3,4,5,6];
+  for(const d of nums) {
+    const key=document.createElement('button');
+    key.id='key-'+d;
+    key.type='button';
+    key.textContent=d;
+    key.setAttribute('aria-label',String(d));
+    key.addEventListener('click',()=>input(d));
+    keys.append(key);
+  }
+  function paint(entries,g,frame,active=true) {
+    const chosen=active?selected:-1;
+    const bad=active?S.conflicts(g):[];
+    const area=frame?.zone||[];
+    const marks=frame?.witnesses||[];
+    const ruled=frame?.crossed||[];
+    const value=chosen>=0?g[chosen]:0;
+    for (const [i,b] of entries.entries()) {
+      const v=g[i],isGiven=!!p().givens[i],target=frame?.target===i;
+      const attr=['cell'],info=[];
+      const pencil=(!v&&active)?S.pencils(r(),i):[];
+      if(v) { attr.push(isGiven?'given':'entry'); info.push(t(isGiven?'given':'entry')+' '+v); }
+      else info.push(t('blank'));
+      if(pencil.length)info.push(t('note')+' '+pencil.join(' '));
+      if(area.includes(i)){attr.push('zone');info.push(t('area'));}
+      if(ruled.includes(i)&&!v){attr.push('ruled');info.push(t('ruled'));}
+      if(marks.includes(i)){attr.push('witness');info.push(t('source'));}
+      if(target){attr.push('target');info.push(t('hintMark'));}
+      if(chosen>=0) {
+        if(chosen===i)attr.push('selected');
+        else if(value&&v===value)attr.push('match');
+        else if(Math.floor(i/6)===Math.floor(chosen/6)||i%6===chosen%6)attr.push('aligned');
+      }
+      if(bad.includes(i)||i===frame?.wrong){attr.push('wrong');info.push(t(bad.includes(i)?'conflict':'checkTitle'));}
+      b.className=attr.join(' ');
+      b.setAttribute('aria-label',labelAt(i,info));
+      if(active)b.setAttribute('aria-pressed',String(i===chosen));
+      const html=v?`<span class="digit">${v}</span>`:pencil.length?`<span class="little">${nums.map(d=>'<span>'+(pencil.includes(d)?d:'')+'</span>').join('')}</span>`:'';
+      if(b.innerHTML!==html)b.innerHTML=html;
+    }
+  }
+  function currentProof() {
+    const board=r().grid;
+    const missing=p().steps.find(m=>!board[m.cell]);
+    return E.next(board,missing);
+  }
+  function coachModel() {
+    const round=r(),g=round.grid;
+    if(round.done) {
+      const key=round.guided?'doneA':round.assisted?'doneHelp':'doneSolo';
+      return {type:'finished',title:t('done'),body:t(key),glyph:'check',action:t(nextLabel())};
+    }
+    if(S.conflicts(g).length) {
+      return {type:'problem',title:t('conflict'),body:t('dupBody'),glyph:'alert',action:t('undo')};
+    }
+    if(!round.guided&&!helpActive) {
+      return {type:'alone',title:t(round.assisted?'assisted':'welcomeB'),
+        body:t(round.assisted?'introHelp':'introB'),glyph:'pencil',action:t('explain')};
+    }
+    const wrong=g.findIndex((d,i)=>d&&d!==p().solution[i]);
+    if(wrong!==-1) return {type:'bad',title:t('checkTitle'),body:t('mistake'),glyph:'alert',frame:{wrong},action:t('erase'),wrong};
+    if(reviewed) {
+      return {type:'good',title:t('good'),body:reviewed.body,frame:reviewed,glyph:'check',action:t('nextMove')};
+    }
+    const proof=currentProof();
+    const frames=proof?E.explain(g,proof,session.lang):[];
+    if(!frames.length)return {type:'problem',title:t('almost'),body:t('incomplete'),glyph:'alert',action:t('undo')};
+    hintStep=Math.min(hintStep,frames.length-1);
+    const frame=frames[hintStep];
+    const finished=hintStep===frames.length-1;
+    const action=finished?'rewind':hintStep===frames.length-2?'reveal':'step';
+    return {type:'hint',title:frame.title,body:frame.body,glyph:'light',step:hintStep,total:frames.length,
+      frame,proof,action:t(action),done:finished};
+  }
+  function render() {
+    const round=r();
+    const art=Math.floor(session.current/2);
+    if(lessonArt!==art) {
+      $('#art').innerHTML=scene(art);
+      lessonArt=art;
+    }
+    $('.postcard').dataset.pair=art;
+    $('#puzzleName').textContent=t('puzzle')+' '+localNumber(session.current+1)+' / 06';
+    $('#mode').textContent=mode(round);
+    const model=coachModel();
+    const coach=$('#coach');
+    coach.dataset.type=model.type;
+    $('#guideTitle').textContent=model.title;
+    $('#guideIcon').innerHTML=icon(model.glyph);
+    $('#instruction').textContent=model.body;
+    $('#hintLabel').textContent=model.action;
+    $('#hintIcon').innerHTML=icon(({problem:'undo',bad:'eraser',alone:'light',finished:allFinished()?'chart':'arrow'})[model.type]||(model.done?'restart':'arrow'));
+    $('#ticks').innerHTML=Array.from({length:model.total||0},(_,i)=>`<i class="${i<=model.step?'lit':''}"></i>`).join('');
+    paint(squares,round.grid,model.frame);
+    const open=round.grid.filter(n=>!n).length, total=p().steps.length;
+    $('#count').textContent=(total-open)+' / '+total;
+    $('#count').setAttribute('aria-label',t('progress')+' '+(total-open)+' / '+total);
+    $('#meter').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<total-open?'lit':''}"></i>`).join('');
+    $('#restart').disabled=!round.started && !round.assisted;
+    $('#undo').disabled=round.done||!round.history.length;
+    $('#erase').disabled=round.done||selected<0||!!p().givens[selected]||(!round.grid[selected]&&!round.notes[selected]);
+    $('#note').setAttribute('aria-pressed',String(writing));
+    $('#note').disabled=round.done;
+    $('.inputs').classList.toggle('writing',writing);
+    for(const [i,el] of Array.from(keys.children).entries()){
+      el.disabled=round.done;
+      el.classList.toggle('noted',writing&&selected>=0&&S.pencils(round,selected).includes(i+1));
+      el.classList.toggle('typed',selected>=0&&round.grid[selected]===i+1);
+    }
+  }
+  function select(i,fromKey=false) {
+    if(r().done)return;
+    selected=i;
+    notify('');
+    render();
+    if(fromKey)squares[i].focus({preventScroll:true});
+  }
+  function clearCues() {
+    reviewed=null;
+    hintStep=0;
+    helpActive=false;
+  }
+  function input(d) {
+    if(dialog.open||r().done)return;
+    if(selected<0){notify(t('pickEmpty'));return;}
+    if(p().givens[selected]){notify(t('fixed'));return;}
+    const g=r().grid, pencil=writing&&d;
+    if(pencil&&g[selected]){notify(t('noteFilled'));return;}
+    const guide=coachModel();
+    const planned=guide.proof;
+    if(!pencil&&p().seed===61001&&selected===0&&d===2&&
+       E.prove(g,'box',0,'B0')?.digit===4) {
+      notify(t('dead4'));return;
+    }
+    let confirmation=null;
+    if(!pencil && planned && selected===planned.cell && d===planned.digit) {
+      confirmation=E.explain(g,planned,session.lang).at(-1);
+    }
+    if(!S.edit(r(),p(),selected,d,pencil?'note':'number'))return;
+    if(!pencil) {
+      const keep=!!guide.proof && !r().guided && !d;
+      clearCues();helpActive=keep;
+      if (confirmation&&r().guided&&!r().done)reviewed=confirmation;
+    }
+    notify('');
+    save();
+    render();
+    if(d&&!pencil&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      squares[selected].querySelector('.digit')?.animate?.([{transform:'scale(.7)',opacity:.5},{transform:'scale(1.09)'},{transform:'scale(1)',opacity:1}],{duration:180});
+    }
+    chime(r().done?'end':pencil?'note':'key');
+    if(r().done){selected=-1;writing=false;clearCues();render();modal('finish');}
+  }
+  function undo(){
+    if(!S.undo(r()))return;
+    notify('');clearCues();save();render();
+  }
+  function toggleNote() {
+    if(r().done)return;
+    writing=!writing;
+    notify(t(writing?'noteOn':'noteOff'));
+    render();
+  }
+  function hint() {
+    const m=coachModel();
+    if(m.type==='finished') { if(allFinished())modal('record');else advance();return; }
+    if(m.type==='alone'&&!r().assisted){modal('assist');return;}
+    if(m.type==='problem'){undo();return;}
+    if(m.type==='bad'){selected=m.wrong;input(0);return;}
+    if(m.type==='good'){reviewed=null;hintStep=0;}
+    else if(m.type==='alone'){helpActive=true;hintStep=0;}
+    else hintStep=m.done?0:hintStep+1;
+    selected=-1;
+    writing=false;
+    notify('');render();
+  }
+  function switchTo(n) {
+    if(n<0||n>=puzzles.length)return;
+    if(dialog.open)dialog.close();
+    session.current=n;
+    clearCues();selected=-1;writing=false;
+    notify('');save();render();
+    window.scrollTo(0,0);
+    if(r().done)modal('finish');
+  }
+  function advance(){
+    let n=(session.current+1)%6;
+    if(!allFinished()) {
+      for(let i=0;i<6&&session.rounds[n].first;i++) n=(n+1)%6;
+    }
+    switchTo(n);
+  }
+  function action(name,word,options='') {
+    return `<button type="button" class="${options||'secondary'}" data-action="${name}">${t(word)}</button>`;
+  }
+  function option(name,ic,text,tail='') {
+    return `<button type="button" class="option" data-action="${name}">${icon(ic)}<span>${text}</span>${tail||icon('next')}</button>`;
+  }
+  const ticks=(count,current)=>Array.from({length:count},(_,i)=>`<i class="${i<=current?'lit':''}"></i>`).join('');
+  function listRows(){
+    return [0,1,2].map(pair=>{
+      const buttons=[2*pair,2*pair+1].map(n=>{
+        const item=session.rounds[n], current=session.current===n;
+        return `<button class="lesson ${current?'current':''}" data-round="${n}" ${current?'aria-current="true"':''}>
+          <span class="num">${localNumber(n+1)}</span><span class="lessonName">${mode(item)}</span>
+          <span class="result">${item.first?icon('check'):''}${firstRecord(item)}</span>${icon('next')}
+        </button>`;
+      }).join('');
+      return `<section class="pair"><h3>${t('lesson'+(pair+1))}</h3>${buttons}</section>`;
+    }).join('');
+  }
+  function modal(kind) {
+    const prior=popup;
+    popup=kind;
+    notify('');
+    let title='', html='', review=null;
+    const art=Math.floor(session.current/2);
+    if(kind==='menu') {
+      title=t('menu');
+      html=`<div class="listHead"><span>${t('done')}</span><strong>${solvedCount()} / 6</strong></div>${listRows()}
+        <button type="button" data-action="record" class="textlink">${icon('chart')}${t('record')}</button>`;
+    } else if(kind==='language') {
+      title=t('language');
+      html=languages.map((lang,n)=>`<button type="button" lang="${lang}" data-lang="${lang}"
+        class="option lang ${lang===session.lang?'current':''}" aria-pressed="${lang===session.lang}"><span>${names[n]}</span>${lang===session.lang?icon('check'):''}</button>`).join('');
+    } else if(kind==='settings') {
+      title=t('settings');
+      html=option('sound','volume',t('sound'),`<span class="soundSwitch" aria-label="${t(session.sound?'on':'off')}"><i class="toggle ${session.sound?'on':''}"></i></span>`)
+        +option('language','globe',t('language'),`<small>${names[languages.indexOf(session.lang)]}</small>${icon('next')}`)
+        +option('help','book',t('help'))+option('record','chart',t('record'))+
+        `<p class="fine">${t(storageOK?'local':'noSave')}</p>`;
+    } else if(kind==='record') {
+      title=t('record');
+      html=`<div class="recordTop"><strong>${solvedCount()} / 6</strong><span>${t('done')}</span></div>
+        <div class="rowText"><span>${t('firstDay')}</span><b>${session.firstDay}</b></div>
+        <div class="rowText"><span>${t('returnDay')}</span><b>${t(session.returned?'yes':'no')}</b></div>
+        <h3>${t('recordFor')}</h3>
+        ${session.rounds.map((item,n)=>`<div class="rowText"><span>${localNumber(n+1)} · ${mode(item)}</span><b>${firstRecord(item)}</b></div>`).join('')}
+        <p class="fine">${t(storageOK?'local':'noSave')}</p>${action('menu','menu','primary')}`;
+    } else if(kind==='help') {
+      title=t('help');
+      html=`<div class="ruleStrip" aria-hidden="true">${[4,2,6,3,1,5].map(d=>'<span>'+d+'</span>').join('')}</div>
+        ${[1,2,3].map(n=>`<h3>${t('how'+n)}</h3><p>${t('rule'+n)}</p>`).join('')}${action('close','understood','primary')}`;
+    } else if(kind==='restart'||kind==='assist') {
+      const ask=kind==='assist';
+      title=t(ask?'assistAsk':'restartPrompt');
+      html=`<p>${t(ask?'assistNote':'restartBody')}</p><div class="confirm">
+         ${action('close',ask?'keep':'cancel')}${action(ask?'accept':'reset',ask?'explain':'restart','primary')}</div>`;
+    } else if(kind==='finish') {
+      const item=r(),all=allFinished(),pairComplete=session.rounds[session.current-1]?.first;
+      title=t(all?'allDone':item.guided?'doneA':item.assisted?'doneHelp':'doneSolo');
+      const text=all?'allText':practiceNext()?'doneAText':!item.guided&&pairComplete?'doneBText':'singleText';
+      html=`<div class="souvenir">${scene(art,'finish')}<div class="seal">${icon('check')}</div></div>
+       <div class="scoreline"><b>${localNumber(session.current+1)} · ${t(item.guided?'modeA':S.result(item))}</b><span>${t('done')} ${solvedCount()} / 6</span></div>
+       <p>${t(text)}</p>
+       <div class="finishActions">${action(all?'record':'advance',nextLabel(),'primary')}
+       ${action('review','review')}${action('menu','menu')}</div>
+       <button type="button" data-action="restart" class="replay">${icon('restart')}${t('again')}</button>`;
+    } else if(kind==='review') {
+      title=t('review');
+      if(prior!=='review')reviewStep=0;
+      const frames=E.explain(p().givens,p().steps[0],session.lang);
+      review=frames[reviewStep];
+      html=`<div class="miniBoard board" id="reviewBoard"></div>
+        <div class="reviewStep">${ticks(frames.length,reviewStep)}</div>
+        <p class="reviewText">${review.body}</p>
+        <div class="confirm">${action(reviewStep?'back':'finish',reviewStep?'previous':'done')}
+         ${action(reviewStep===frames.length-1?'finish':'continue',reviewStep===frames.length-1?'done':'step','primary')}</div>`;
+    } else return;
+    $('#dialogTitle').textContent=title;
+    panel.innerHTML=html;
+    if(review)paint(createGrid($('#reviewBoard'),false),p().givens,review,false);
+    if(kind==='settings'){
+      const b=panel.querySelector('[data-action="sound"]');
+      b.setAttribute('aria-pressed',String(session.sound));
+      b.setAttribute('aria-label',t('sound'));
+    }
+    dialog.dataset.kind=kind;
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+    $('#dismiss').focus({preventScroll:true});
+  }
+  function setLanguage(lang){
+    if(!languages.includes(lang))return;
+    session.lang=lang;
+    reviewed=null;
+    localize();save();dialog.close();render();
+  }
+  panel.addEventListener('click',event=>{
+    const b=event.target.closest('button');
+    if(!b)return;
+    if(b.dataset.round!==undefined)return switchTo(Number(b.dataset.round));
+    if(b.dataset.lang)return setLanguage(b.dataset.lang);
+    switch(b.dataset.action) {
+      case 'close': dialog.close();break;
+      case 'reset': S.restart(r(),p());switchTo(session.current);break;
+      case 'accept':
+        dialog.close(); S.assist(r()); helpActive=true; reviewed=null;
+        selected=-1; writing=false; hintStep=0; save();render();break;
+      case 'sound':session.sound=!session.sound;save();chime('note');modal('settings');break;
+      case 'advance':advance();break;
+      case 'back':reviewStep--;modal('review');break;
+      case 'continue':reviewStep++;modal('review');break;
+      default:modal(b.dataset.action);
+    }
+  });
+  dialog.addEventListener('click',event=>{
+    if(event.target===dialog)dialog.close();
+  });
+  dialog.addEventListener('close',()=>{ if(!dialog.open)popup=''; });
+  $('#dismiss').onclick=()=>dialog.close();
+  for(const node of all('[data-ico]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.ico));
+  $('#pick').onclick=()=>modal('menu');
+  for(const name of ['settings','help','restart','language'])$('#'+name).onclick=()=>modal(name);
+  $('#undo').onclick=undo;
+  $('#erase').onclick=()=>input(0);
+  $('#note').onclick=toggleNote;
+  $('#hint').onclick=hint;
+  document.addEventListener('keydown',event=>{
+    if(dialog.open||r().done||event.isComposing||event.altKey)return;
+    if(event.ctrlKey||event.metaKey) {
+      if(event.key.toLowerCase()==='z'){event.preventDefault();if(!event.shiftKey)undo();}
+      return;
+    }
+    const dir={ArrowRight:1,ArrowLeft:-1,ArrowUp:6*5,ArrowDown:6}[event.key];
+    if(dir!==undefined){
+      event.preventDefault();
+      let i=selected;
+      if(i<0)i=r().grid.findIndex(n=>!n);
+      else i=(i+dir+36)%36;
+      select(i,true);
+    } else if(/^[1-6]$/.test(event.key)) {event.preventDefault();input(Number(event.key));}
+    else if(['Delete','Backspace','0'].includes(event.key)){event.preventDefault();input(0);}
+    else if(event.key.toLowerCase()==='n'){event.preventDefault();toggleNote();}
+    else if(event.key==='Escape'){selected=-1;writing=false;render();}
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'){
+      S.visit(session,S.localDay());
+      save();
+      if(popup==='record'&&dialog.open)modal('record');
+    }
+  });
+  localize();save();render();
+})();
+</script>
+</body>
+</html>
